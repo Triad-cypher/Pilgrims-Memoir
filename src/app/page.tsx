@@ -165,7 +165,7 @@ export default async function HomePage() {
                   <p className="font-accent text-[11px] font-semibold uppercase tracking-wide text-ink-soft-2">
                     Monthly articles
                   </p>
-                  <p className="mt-1 font-display text-[32px] font-semibold text-brand-600">
+                  <p className="mt-1 font-display text-[32px] font-semibold text-[#1e7a43]">
                     {settings.monthlyArticlesCount}
                   </p>
                 </div>
@@ -173,7 +173,7 @@ export default async function HomePage() {
                   <p className="font-accent text-[11px] font-semibold uppercase tracking-wide text-ink-soft-2">
                     Books Released
                   </p>
-                  <p className="mt-1 font-display text-[32px] font-semibold text-brand-600">
+                  <p className="mt-1 font-display text-[32px] font-semibold text-[#1e7a43]">
                     {settings.booksReleasedCount}
                   </p>
                 </div>

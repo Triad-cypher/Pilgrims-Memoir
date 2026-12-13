@@ -27,7 +27,11 @@ const STAT_ICONS = {
   comments: Users,
 };
 
-const VISITOR_WINDOW_DAYS = 30;
+const VISITOR_RANGES = [
+  { key: "30", label: "30 days", days: 30 },
+  { key: "90", label: "90 days", days: 90 },
+  { key: "all", label: "All time", days: null },
+] as const;
 
 function flagEmoji(code: string) {
   return String.fromCodePoint(...[...code].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
@@ -46,8 +50,16 @@ const ACTIVITY_ICONS = {
   file: File,
 };
 
-export default async function CmsDashboardPage() {
-  const visitorsSince = new Date(Date.now() - VISITOR_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+export default async function CmsDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ visitors?: string }>;
+}) {
+  const { visitors } = await searchParams;
+  const visitorRange = VISITOR_RANGES.find((r) => r.key === visitors) ?? VISITOR_RANGES[0];
+  const visitorsWhere = visitorRange.days
+    ? { createdAt: { gte: new Date(Date.now() - visitorRange.days * 24 * 60 * 60 * 1000) } }
+    : {};
 
   const [
     totalViewsAgg,
@@ -66,7 +78,7 @@ export default async function CmsDashboardPage() {
       prisma.comment.findMany({ orderBy: { createdAt: "desc" }, take: 2, include: { resource: true } }),
       prisma.siteVisit.groupBy({
         by: ["country"],
-        where: { createdAt: { gte: visitorsSince } },
+        where: visitorsWhere,
         _count: { _all: true },
       }),
     ]);
@@ -178,9 +190,28 @@ export default async function CmsDashboardPage() {
               <Globe size={18} className="text-brand-500" />
               Visitors by Country
             </h2>
-            <p className="text-xs text-[#8C9C92]">
-              {formatCompactNumber(totalVisitors)} visitors • last {VISITOR_WINDOW_DAYS} days
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-xs text-[#8C9C92]">
+                {formatCompactNumber(totalVisitors)} visitors •{" "}
+                {visitorRange.days ? `last ${visitorRange.days} days` : "all time"}
+              </p>
+              <div className="flex rounded-full bg-brand-50 p-0.5 text-xs font-medium">
+                {VISITOR_RANGES.map((r) => (
+                  <Link
+                    key={r.key}
+                    href={r.key === "30" ? "/cms" : `/cms?visitors=${r.key}`}
+                    scroll={false}
+                    className={`rounded-full px-3 py-1 transition-colors ${
+                      r.key === visitorRange.key
+                        ? "bg-brand-500 text-white"
+                        : "text-[#526056] hover:text-ink-alt"
+                    }`}
+                  >
+                    {r.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
           {topCountries.length === 0 ? (
             <p className="mt-5 text-sm text-ink-soft/60">
