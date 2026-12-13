@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Globe } from "lucide-react";
 import { formatCompactNumber } from "@/lib/format";
 import { COUNTRIES } from "@/lib/countries";
@@ -8,17 +8,20 @@ import { COUNTRIES } from "@/lib/countries";
 export type CountryCount = { code: string | null; count: number };
 export type VisitorRange = { key: string; label: string; days: number | null; countries: CountryCount[] };
 
-function flagEmoji(code: string) {
-  return String.fromCodePoint(...[...code].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
-}
-
 function countryName(code: string | null) {
   if (!code) return "Unknown";
   return COUNTRIES.find((c) => c.code === code)?.name ?? code;
 }
 
 // All ranges arrive pre-computed from the server, so switching is instant.
-export function VisitorsByCountry({ ranges }: { ranges: VisitorRange[] }) {
+// Flags are SVGs rendered on the server (emoji flags don't display on Windows).
+export function VisitorsByCountry({
+  ranges,
+  flags,
+}: {
+  ranges: VisitorRange[];
+  flags: Record<string, ReactNode>;
+}) {
   const [activeKey, setActiveKey] = useState(ranges[0].key);
   const range = ranges.find((r) => r.key === activeKey) ?? ranges[0];
   const totalVisitors = range.countries.reduce((sum, c) => sum + c.count, 0);
@@ -62,7 +65,9 @@ export function VisitorsByCountry({ ranges }: { ranges: VisitorRange[] }) {
             const pct = Math.round((c.count / totalVisitors) * 100);
             return (
               <div key={c.code ?? "unknown"} className="flex items-center gap-3 text-[13px]">
-                <span className="w-6 text-center text-base">{c.code ? flagEmoji(c.code) : "🌐"}</span>
+                <span className="flex w-6 justify-center">
+                  {(c.code && flags[c.code]) ?? <Globe size={16} className="text-[#8C9C92]" />}
+                </span>
                 <span className="w-40 truncate font-medium text-ink-alt">{countryName(c.code)}</span>
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-brand-50">
                   <div className="h-full rounded-full bg-brand-500" style={{ width: `${Math.max(pct, 2)}%` }} />

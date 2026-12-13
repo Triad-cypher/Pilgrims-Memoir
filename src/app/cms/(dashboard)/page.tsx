@@ -15,6 +15,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { Topbar } from "@/components/cms/Topbar";
 import { formatCompactNumber, timeAgo } from "@/lib/format";
+import * as Flags from "country-flag-icons/react/3x2";
 import { VisitorsByCountry } from "@/components/cms/VisitorsByCountry";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +72,16 @@ export default async function CmsDashboardPage() {
     ...r,
     countries: visitsByRange[i].map((v) => ({ code: v.country, count: v._count._all })),
   }));
+
+  const flags: Record<string, React.ReactNode> = {};
+  for (const r of visitorRanges) {
+    for (const { code } of r.countries) {
+      const Flag = code ? Flags[code as keyof typeof Flags] : undefined;
+      if (code && Flag && !flags[code]) {
+        flags[code] = <Flag title={code} className="h-auto w-5 rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,0.08)]" />;
+      }
+    }
+  }
 
   const totalViews = totalViewsAgg._sum.views ?? 0;
 
@@ -167,7 +178,7 @@ export default async function CmsDashboardPage() {
           </div>
         </div>
 
-        <VisitorsByCountry ranges={visitorRanges} />
+        <VisitorsByCountry ranges={visitorRanges} flags={flags} />
       </div>
     </div>
   );
