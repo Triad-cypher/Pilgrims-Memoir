@@ -250,7 +250,7 @@ export default async function HomePage() {
                   <span className="h-1.5 w-1.5 rounded-full bg-terracotta-500" />
                   <span className="text-[11px] font-semibold text-[#111111]">{r.category}</span>
                 </div>
-                <h3 className="mt-3 text-lg font-bold text-[#111111] group-hover:text-brand-600">{r.title}</h3>
+                <h3 className="mt-3 text-lg font-bold text-[#111111] group-hover:text-[#1e7a43]">{r.title}</h3>
                 <p className="mt-2 text-[13px] text-[#555555]">{r.excerpt}</p>
                 <p className="mt-3 text-[11px] text-[#888888]">{formatDate(r.createdAt)} • 10 min read</p>
               </Link>
